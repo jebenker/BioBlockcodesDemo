@@ -36,7 +36,7 @@ html"""
 <div>
 <nav class="sc3-tabs">
 	<button data-view="single"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Single code set</button>
-	<button data-view="csv"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>CSV file <span class="sc3-tab-count"></span></button>
+	<button data-view="csv"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>Multi code set <span class="sc3-tab-count"></span></button>
 </nav>
 <script>
 	const nav = currentScript.parentElement.querySelector(".sc3-tabs")
@@ -98,10 +98,53 @@ begin
 end
 
 # ╔═╡ 5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b04
-md"""**Upload a CSV file** with one codon set per line, codons separated by commas or semicolons. Lines starting with # and a header line are skipped.
-
-$(@bind csvfile FilePicker([MIME("text/csv"), MIME("text/plain")]))
-"""
+let
+	example = "code\nACA,TGT,CTC,GAG\nTTC,TCC\nACG,CGT,ATG,CAT\nATC,GGA,CTT\n"
+	test_file = joinpath(@__DIR__, "test_code_set.csv")
+	n_test = isfile(test_file) ? count(l -> !isempty(strip(l)) && !startswith(strip(l), "#"), readlines(test_file)) - 1 : 0
+	icon = "<svg viewBox='0 0 24 24'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg>"
+	test_link = isfile(test_file) ? "<p class='sc3-testfile'>" * downloadAnchor(read(test_file), "test_code_set.csv",
+		"$icon You can also download a test file with $n_test code sets."; mime = "text/csv") * "</p>" : ""
+	PlutoUI.ExperimentalLayout.hbox([
+		PlutoUI.ExperimentalLayout.vbox([
+			md"**Check many codon sets at once:** upload a CSV file with one codon set per line.",
+			HTML("""<div class="sc3-picker">
+				<button class="sc3-btn sc3-choose">Choose file</button><span class="sc3-chosen">No file chosen</span>
+				<script>
+					// English text instead of the browser's own text of the file input
+					const box = currentScript.parentElement
+					const cell = box.closest("pluto-cell")
+					const name = box.querySelector(".sc3-chosen")
+					// the file input is drawn after this element, so look it up only when needed
+					box.querySelector(".sc3-choose").addEventListener("click", () => cell.querySelector("input[type=file]")?.click())
+					cell.addEventListener("change", (e) => {
+						if (e.target.type === "file") name.textContent = e.target.files[0]?.name ?? "No file chosen"
+					})
+				</script></div>"""),
+			@bind(csvfile, FilePicker([MIME("text/csv"), MIME("text/plain")])),
+			HTML("<div class='sc3-rules'><b>Rules</b><ul>" *
+				"<li class='ok'>one codon set per line, codons separated by commas or semicolons</li>" *
+				"<li class='ok'>a first line without codons (header) is skipped</li>" *
+				"<li class='ok'>lines starting with # are comments and are skipped</li>" *
+				"<li class='ok'>lower case and U are allowed (read as T)</li>" *
+				"<li class='no'>periodic codons (AAA, CCC, GGG, TTT) and other letters are left out, the line is marked</li>" *
+				"</ul></div>")]),
+		HTML("""<div class='sc3-example'><b>Example</b>
+			<div class="sc3-pre"><button class="sc3-copy" title="copy">⧉</button><pre>$(escapeHTML(example))</pre></div>
+			$test_link
+			<p class='how'><b>From Excel:</b> one codon set per row, one codon per cell, then <i>File → Save As → CSV</i>.</p>
+			<p class='how'><b>By hand:</b> write the lines in a text editor or development environment and save them as .csv.</p>
+			<script>
+				const ex = currentScript.parentElement
+				const btn = ex.querySelector(".sc3-copy")
+				btn.addEventListener("click", async () => {
+					await navigator.clipboard.writeText(ex.querySelector("pre").textContent)
+					btn.textContent = "✓"
+					setTimeout(() => (btn.textContent = "⧉"), 1500)
+				})
+			</script></div>""")
+	]; class = "sc3-upload")
+end
 
 # ╔═╡ 5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b05
 @bind csv_detail BondHTML(let
@@ -110,10 +153,11 @@ $(@bind csvfile FilePicker([MIME("text/csv"), MIME("text/plain")]))
 	else
 		mark = b -> "<td class='m $(b ? "yes" : "no")'>$(b ? "✓" : "✗")</td>"
 		rows = String[]
-		csv = ["codon_set;circular;comma_free;C3;1_circular;self_complementary;strong_C3;reason"]
+		csv = ["codon_set;circular;comma_free;C3;1_circular;self_complementary;strong_C3;reason;largest_strong_subset"]
 		n_lines, n_valid, n_strong, n_unused = 0, 0, 0, 0
 		for line in split(String(csvfile["data"]), '\n')
-			entry = strip(line)
+			# Excel may add a byte order mark and quotes around cells
+			entry = strip(replace(line, '\ufeff' => "", '"' => ""))
 			(isempty(entry) || startswith(entry, "#")) && continue
 			cs, _, bad = parseCodonSet(replace(String(entry), ';' => ','))
 			# a first line without codons and with other letters is a header (e.g. "code") and is skipped
@@ -123,7 +167,7 @@ $(@bind csvfile FilePicker([MIME("text/csv"), MIME("text/plain")]))
 			if isempty(cs) || !isempty(bad)
 				n_unused += 1
 				push!(rows, "<tr class='unused'><td class='i'>–</td><td class='mono'>$(escapeHTML(entry))</td>" *
-					"<td colspan='8' class='note'>not used: $(escapeHTML(join(bad, ", ")))</td></tr>")
+					"<td colspan='9' class='note'>not used: $(escapeHTML(join(bad, ", ")))</td></tr>")
 				continue
 			end
 			c = CodonGraphData(cs)
@@ -132,21 +176,25 @@ $(@bind csvfile FilePicker([MIME("text/csv"), MIME("text/plain")]))
 			cycle = get_shortest_forbidden_cycle(cs)
 			reason = props[6] ? "strong" : !props[4] ? "not 1-circular" :
 				isempty(cycle) ? "G(X) has a cycle" : "cycle of length $(length(cycle)) in G′(X)"
+			largest = props[6] ? string(length(cs)) : length(cs) <= 20 ? string(get_largest_strong_subsets(cs; limit = 0)[1]) : "–"
 			n_valid += 1
 			n_strong += props[6]
 			push!(rows, "<tr data-set='$(join(cs, ","))' data-n='$n_valid'><td class='i'>$n_valid</td>" *
-				"<td class='mono'>$(join(cs, ", "))</td>" * join(mark.(props)) * "<td class='reason'>$reason</td>" *
-				"<td><button class='sc3-btn small'>Details →</button></td></tr>")
-			push!(csv, join(cs, ",") * ";" * join(props, ";") * ";" * reason)
+				"<td class='mono'>$(join(cs, ", "))</td>" * join(mark.(props)) * "<td class='m'>$largest</td>" *
+				"<td class='reason'>$reason</td><td><button class='sc3-btn small'>Details →</button></td></tr>")
+			push!(csv, join(cs, ",") * ";" * join(props, ";") * ";" * reason * ";" * largest)
 		end
 		"<div class='sc3-csv-head'><div class='sc3-stats'><span class='sc3-stat file'>$(escapeHTML(csvfile["name"]))</span><span class='sc3-stat'>$n_valid $(n_valid == 1 ? "code set" : "code sets")</span>" *
 		"<span class='sc3-stat ok'>$n_strong strong C3</span><span class='sc3-stat no'>$(n_valid - n_strong) not strong C3</span>" *
 		(n_unused > 0 ? "<span class='sc3-stat'>$n_unused $(n_unused == 1 ? "line" : "lines") not used</span>" : "") *
 		"</div><button class='sc3-btn sc3-download'>⤓ Download results (CSV)</button></div>" *
 		"<div class='sc3-table-wrap'><table class='sc3-table'><thead><tr><th>#</th><th>codon set</th><th>circular</th>" *
-		"<th>comma-free</th><th>C3</th><th>1-circular</th><th>self-compl.</th><th>strong C3</th><th>reason</th><th></th>" *
+		"<th>comma-free</th><th>C3</th><th>1-circular</th><th>self-compl.</th><th>strong C3</th>" *
+			"<th title='size of the largest strong C3 subset'>max. strong</th><th>reason</th><th></th>" *
 		"</tr></thead><tbody>" * join(rows) * "</tbody></table></div>" *
-		"<p class='sc3-hint'>Click a row to see its graphs and why a property fails. ✓ property holds, ✗ property fails.</p>" *
+		"<p class='sc3-hint'>Click a row to see its graphs and why a property fails. ✓ property holds, ✗ property fails · " *
+		"max. strong = number of codons of the largest strong C3 subset of this code set (computed for code sets with up to " *
+		"20 codons).</p>" *
 		"<textarea class='sc3-csvdata' hidden>$(escapeHTML(join(csv, "\n")))</textarea>"
 	end
 	"""<div class="sc3-csv">
@@ -215,6 +263,8 @@ $(@bind csvfile FilePicker([MIME("text/csv"), MIME("text/plain")]))
 			setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 		})
 		document.querySelectorAll(".sc3-tab-count").forEach((c) => (c.textContent = rows.length || ""))
+		if (root.querySelector(".sc3-table")) document.body.dataset.sc3file = "1"
+		else delete document.body.dataset.sc3file
 		show("")
 		watch("")
 	</script>
@@ -290,23 +340,57 @@ let
 				body *= "<p class='sub'>cycle of length $(length(cycle)) in G′(X):</p><p class='path'>$(path(cycle))</p>" *
 					"<table class='sc3-edges'><tr><th>edge</th><th>from codon</th></tr>$(join(rows))</table>"
 			end
-			body *= "<p class='sub'>minimal forbidden subset (no codon can be left out):</p>" *
-				"<div>$(chips(string.(w.minimal_obstruction)))</div>"
 			block("Why not strong C3?", body)
+			push!(parts, "<h4 class='info'>Minimal forbidden subset</h4><p class='sub'>This part of X is already not " *
+				"strong C3, but leaving out any one of its codons gives a strong C3 code.</p>" *
+				"<div class='sc3-subset'>{ $(chips(string.(w.minimal_obstruction))) }</div>")
+			if length(codons) <= 20
+				n_max, n_sub, subsets = get_largest_strong_subsets(codons; limit = 10)
+				lines = join(["<div class='sc3-subset'><span class='nr'>$i</span>{ $(chips(string.(x))) }</div>"
+					for (i, x) in enumerate(subsets)])
+				more = n_sub > length(subsets) ? "<p class='sub'>… and $(n_sub - length(subsets)) more</p>" : ""
+				single = n_max == 1 ? " No two codons of X fit together, so every single codon is such a subset." : ""
+				push!(parts, "<h4 class='info'>Largest strong C3 subset</h4><p class='sub'>A strong C3 subset of X has at " *
+					"most <b>$n_max</b> of the $(length(codons)) codons. There $(n_sub == 1 ? "is 1 such subset" : "are $n_sub such subsets")" *
+					":$single</p>$lines$more")
+			else
+				push!(parts, "<h4 class='info'>Largest strong C3 subsets</h4><p class='sub'>not computed for more than " *
+					"20 codons, there are too many subsets</p>")
+			end
 		end
 		HTML("<div class='sc3-card sc3-why'><div class='sc3-card-head'><b>Explanation</b><span>why a property fails</span></div>" *
 			join(parts) * "</div>")
 	end
-	options = (; layout = :circle, edge_types, show_e1, show_unused, fig_size = (440, 440), background = :transparent)
-	g = plot_codon_graph(cgd; options..., highlight = show_cycle ? witnesses.g_cycle : String[])
-	g2 = plot_codon_graph(cgd2; options..., show_e2, highlight = show_cycle ? witnesses.forbidden_cycle : String[])
+	options = (; layout = :circle, edge_types, show_e1, show_unused, fig_size = (410, 410), background = :transparent)
+	h1 = show_cycle ? witnesses.g_cycle : String[]
+	h2 = show_cycle ? witnesses.forbidden_cycle : String[]
+	g = plot_codon_graph(cgd; options..., highlight = h1)
+	g2 = plot_codon_graph(cgd2; options..., show_e2, highlight = h2)
 	lay = PlutoUI.ExperimentalLayout
-	card(title, sub, x) = lay.Div([HTML("<div class='sc3-card-head'><b>$title</b><span>$sub</span></div>"), x];
+	# image files for download, written by CairoMakie (PNG, SVG, PDF) and as TikZ code for LaTeX
+	function file_of(fig, ext)
+		path = tempname() * "." * ext
+		CairoMakie.save(path, fig)
+		data = read(path)
+		rm(path)
+		data
+	end
+	function export_bar(fig, c, h, name; kw...)
+		tikz = get_codon_graph_tikz(c; edge_types, highlight = h, show_e1, show_unused, kw...)
+		HTML("<div class='sc3-export'><span class='sc3-save'>Save as</span>" * join(repr.(Ref(MIME"text/html"()), [
+			downloadLink(file_of(fig, "png"), name * ".png", "PNG"; mime = "image/png"),
+			downloadLink(file_of(fig, "svg"), name * ".svg", "SVG"; mime = "image/svg+xml"),
+			downloadLink(file_of(fig, "pdf"), name * ".pdf", "PDF"; mime = "application/pdf"),
+			downloadLink(tikz, name * ".tex", "TikZ (LaTeX)"; mime = "text/plain")])) * "</div>")
+	end
+	card(title, sub, x, bar) = lay.Div([HTML("<div class='sc3-card-head'><b>$title</b><span>$sub</span></div>"), x, bar];
 		class = "sc3-card")
+	sub1 = "E1 edges: N1 → N2N3 and N1N2 → N3 for every codon N1N2N3"
+	sub2 = "plus E2 edges: N2 → N3N1 and N3N1 → N2"
 	lay.vbox([
 		lay.hbox([
-			card("Codon graph G(X)", "edges from E1", g),
-			card("Extended graph G′(X)", "edges from E1 and E2", g2),
+			card("Codon graph G(X)", sub1, g, export_bar(g, cgd, h1, "codon_graph_G")),
+			card("Extended graph G′(X)", sub2, g2, export_bar(g2, cgd2, h2, "extended_graph_G_prime"; show_e2)),
 			why_card]; class = "sc3-grid"),
 		HTML("<div class='sc3-legend'><span><i style='background:#ffe08a'></i>nucleotide</span>" *
 			"<span><i style='background:#b9d6fb'></i>dinucleotide</span><span><i class='dash'></i>does not occur in X</span>" *
@@ -384,9 +468,9 @@ html"""
 	.sc3-note { border-left: 4px solid #fab005; background: rgba(250, 176, 5, 0.12); border-radius: 10px;
 		padding: 9px 14px; font: 14px var(--sc3-font); }
 
-	pluto-cell:is([id="5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b04"]) .markdown { border: 2px dashed var(--rule-color); border-radius: 16px; padding: 18px 22px;
-		background: rgba(28, 126, 214, 0.04); font-family: var(--sc3-font); }
-	pluto-cell:is([id="5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b04"]) .markdown p:last-child { margin-bottom: 0; }
+	pluto-cell:is([id="5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b04"]) .sc3-upload { border: 2px dashed var(--rule-color); border-radius: 16px; padding: 18px 22px;
+		background: rgba(28, 126, 214, 0.04); }
+	pluto-cell:is([id="5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b04"]) .markdown p { margin: 0 0 10px; }
 	input[type="file"]::file-selector-button { border: none; border-radius: 10px; padding: 8px 16px; margin-right: 12px;
 		background: var(--sc3-accent); color: white; font: 600 14px var(--sc3-font); cursor: pointer; }
 	.sc3-csv { font: 14px var(--sc3-font); animation: sc3-in 0.3s ease both; scroll-margin-top: 80px; }
@@ -464,7 +548,7 @@ html"""
 	.sc3-card-head { display: flex; flex-direction: column; margin-bottom: 2px; }
 	.sc3-card-head b { font-size: 15.5px; color: var(--pluto-output-h-color); }
 	.sc3-card-head span { font-size: 12.5px; opacity: 0.6; }
-	.sc3-why { width: 340px; }
+	.sc3-why { width: 320px; }
 	.sc3-why h4 { margin: 14px 0 2px; font-size: 15.5px; }
 	.sc3-why h4.no { color: var(--sc3-bad); }
 	.sc3-why h4.yes { color: var(--sc3-ok); }
@@ -477,6 +561,39 @@ html"""
 	.sc3-edges td, .sc3-edges th { padding: 2px 10px 2px 0; }
 	.sc3-edges .e1 { color: #4dabf7; }
 	.sc3-edges .e2 { color: #ffa94d; }
+	.sc3-why h4.info { color: var(--pluto-output-color); opacity: 0.8; }
+	.sc3-subset { margin: 3px 0; font-family: ui-monospace, monospace; opacity: 0.85; }
+	.sc3-subset .nr { display: inline-block; width: 18px; opacity: 0.5; font-size: 12px; }
+	.sc3-export { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; font: 12.5px var(--sc3-font); }
+	.sc3-export .sc3-save { opacity: 0.6; margin-right: 2px; }
+	.sc3-export a.sc3-btn { text-decoration: none; }
+	pluto-cell:is([id="5b1e6c2a-8d3f-4a7e-9c11-2f0d6e4a7b04"]) input[type=file] { position: absolute !important; width: 1px; height: 1px; opacity: 0;
+		pointer-events: none; }
+	.sc3-picker { display: flex; align-items: center; gap: 10px; margin: 4px 0; }
+	.sc3-choose { background: var(--sc3-accent) !important; color: white !important; border: none !important; }
+	.sc3-chosen { opacity: 0.7; font-size: 13.5px; }
+	.sc3-pre { position: relative; }
+	.sc3-copy { position: absolute; top: 6px; right: 6px; border: 1px solid var(--rule-color); border-radius: 6px;
+		background: var(--pluto-output-bg-color); color: var(--pluto-output-color); cursor: pointer; font-size: 13px;
+		padding: 1px 6px; }
+	.sc3-testfile a { display: inline-flex; align-items: center; gap: 6px; color: var(--sc3-accent); text-decoration: none;
+		font-weight: 600; }
+	.sc3-testfile svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round;
+		stroke-linejoin: round; }
+	.sc3-upload { gap: 28px; align-items: flex-start; flex-wrap: wrap; font: 14px var(--sc3-font); }
+	.sc3-upload > :first-child { flex: 1 1 380px; }
+	.sc3-rules { margin-top: 12px; font-size: 13.5px; }
+	.sc3-rules ul { list-style: none; padding-left: 0; margin: 4px 0; }
+	.sc3-rules li { margin: 3px 0; padding-left: 22px; position: relative; }
+	.sc3-rules li.ok::before { content: "✓"; color: var(--sc3-ok); position: absolute; left: 2px; font-weight: 700; }
+	.sc3-rules li.no::before { content: "✗"; color: var(--sc3-bad); position: absolute; left: 2px; font-weight: 700; }
+	.sc3-example { flex: 0 1 380px; border: 1px solid var(--rule-color); border-radius: 14px; padding: 12px 16px;
+		background: var(--pluto-output-bg-color); font-size: 13.5px; }
+	.sc3-example pre { margin: 6px 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(128, 128, 128, 0.1);
+		font-size: 13px; }
+	.sc3-example p { margin: 6px 0; }
+	.sc3-example .how { opacity: 0.75; font-size: 12.5px; }
+	body[data-sc3file] .sc3-example { display: none; }
 	.sc3-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12.5px var(--sc3-font); opacity: 0.75; margin: 10px 2px 0; }
 	.sc3-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
 	.sc3-legend i.line { width: 18px; height: 3px; border-radius: 2px; vertical-align: 3px; }

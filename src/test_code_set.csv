@@ -1,0 +1,271 @@
+# Codes used in the master thesis "Strong C3-Codes", one code per line.
+# Lines starting with # are comments and are skipped by the upload.
+code
+
+# Examples from chapters 2 to 6
+# Ch. 2, self-complementary
+AAC,GTT
+# Ch. 2, not circular
+ACG,CGA
+# Ch. 2, circular but not comma-free
+ACA,CAG
+# Ch. 2, cyclic class of ACG
+ACG,CGA,GAC
+# Ch. 2/3, representing graph example
+GCT,TTA,TTC
+# Ch. 2/3, 1-circular but not circular (periodic codon, skipped by the upload)
+AAA
+# Ch. 3, C3 but not strong
+ATG,ACG,TTC,TCC
+# Ch. 3, alpha1 of ATG,ACG,TTC,TCC
+TGA,CGA,TCT,CCT
+# Ch. 3, alpha2 of ATG,ACG,TTC,TCC
+GAT,GAC,CTT,CTC
+# Ch. 3, shift example
+AGG,ATA,ATC,CGG,CTA
+# Ch. 3, alpha2 of the shift example
+GAG,AAT,CAT,GCG,ACT
+# Ch. 3, minimal obstruction of two codons
+ACA,CAC
+# Ch. 3, minimal obstruction, C3
+TTC,TCC
+# Ch. 3, cycle of length 6
+CTC,GCC,TCG
+# Ch. 5, example code of size 8
+AAC,AAG,ATC,CCG,GAG,GTC,GTT,TTC
+# Ch. 6, orbit of size 4
+ACA,AGA,ATA
+# Ch. 6, orbit of size 4
+ACA,GCG,TCT
+# Ch. 6, cyclic class of ACA
+ACA,CAA,AAC
+# Ch. 6, cyclic class of TGT
+TGT,GTT,TTG
+
+# Table invariant4: invariant self-complementary strong C3-codes of size 4
+# Ch. 6, Tab. invariant4
+ACA,CTC,GAG,TGT
+# Ch. 6, Tab. invariant4
+AGA,CAC,GTG,TCT
+# Ch. 6, Tab. invariant4
+AAC,AAG,CTT,GTT
+# Ch. 6, Tab. invariant4
+ACC,GGA,GGT,TCC
+# Ch. 6, Tab. invariant4
+AGG,CCA,CCT,TGG
+# Ch. 6, Tab. invariant4
+CAA,GAA,TTC,TTG
+# Ch. 6, Tab. invariant4
+AAC,GAA,GTT,TTC
+# Ch. 6, Tab. invariant4
+AAG,CAA,CTT,TTG
+# Ch. 6, Tab. invariant4
+ACC,AGG,CCT,GGT
+# Ch. 6, Tab. invariant4
+CCA,GGA,TCC,TGG
+# Ch. 6, Tab. invariant4
+ACG,AGC,CGT,GCT
+# Ch. 6, Tab. invariant4
+ATC,GAT,GTA,TAC
+# Ch. 6, Tab. invariant4
+ATG,CAT,CTA,TAG
+# Ch. 6, Tab. invariant4
+CGA,GCA,TCG,TGC
+
+# The 24 strong self-complementary pairs (orbits P, D, Z, V) and pairs that are not strong
+# Ch. 6, Tab. pair-orbits
+ACA,TGT
+# Ch. 6, Tab. pair-orbits
+CAC,GTG
+# Ch. 6, Tab. pair-orbits
+AGA,TCT
+# Ch. 6, Tab. pair-orbits
+CTC,GAG
+# Ch. 6, Tab. pair-orbits
+ACT,AGT
+# Ch. 6, Tab. pair-orbits
+CAG,CTG
+# Ch. 6, Tab. pair-orbits
+GAC,GTC
+# Ch. 6, Tab. pair-orbits
+TCA,TGA
+# Ch. 6, Tab. pair-orbits
+AAC,GTT
+# Ch. 6, Tab. pair-orbits
+CCA,TGG
+# Ch. 6, Tab. pair-orbits
+ACC,GGT
+# Ch. 6, Tab. pair-orbits
+CAA,TTG
+# Ch. 6, Tab. pair-orbits
+AAG,CTT
+# Ch. 6, Tab. pair-orbits
+GAA,TTC
+# Ch. 6, Tab. pair-orbits
+AGG,CCT
+# Ch. 6, Tab. pair-orbits
+GGA,TCC
+# Ch. 6, Tab. pair-orbits
+ACG,CGT
+# Ch. 6, Tab. pair-orbits
+ATG,CAT
+# Ch. 6, Tab. pair-orbits
+GTA,TAC
+# Ch. 6, Tab. pair-orbits
+GCA,TGC
+# Ch. 6, Tab. pair-orbits
+AGC,GCT
+# Ch. 6, Tab. pair-orbits
+CGA,TCG
+# Ch. 6, Tab. pair-orbits
+CTA,TAG
+# Ch. 6, Tab. pair-orbits
+ATC,GAT
+# Ch. 6, periodic pair (periodic codon, skipped by the upload)
+AAA,TTT
+# Ch. 6, periodic pair (periodic codon, skipped by the upload)
+CCC,GGG
+# Ch. 6, pair of A and T only
+AAT,ATT
+
+# Unions of two pairs from chapter 6 (number = shortest cycle, K = not 1-circular, comp. = strong)
+# Ch. 6, Tab. pair-images, P_ACA and r(P_ACA) = P_CAC, 4
+ACA,TGT,CAC,GTG
+# Ch. 6, Tab. pair-images, P_ACA and p(P_ACA) = P_CAC, 4
+ACA,TGT,CAC,GTG
+# Ch. 6, Tab. pair-images, P_ACA and pi_CG(P_ACA) = P_AGA, 4
+ACA,TGT,AGA,TCT
+# Ch. 6, Tab. pair-images, P_ACA and pi_AT(P_ACA) = P_AGA, 4
+ACA,TGT,AGA,TCT
+# Ch. 6, Tab. pair-images, P_ACA and pi_ACTG(P_ACA) = P_CTC, comp.
+ACA,TGT,CTC,GAG
+# Ch. 6, Tab. pair-images, P_ACA and pi_AGTC(P_ACA) = P_CTC, comp.
+ACA,TGT,CTC,GAG
+# Ch. 6, Tab. pair-images, P_ACT and r(P_ACT) = P_CAG, 8
+ACT,AGT,CAG,CTG
+# Ch. 6, Tab. pair-images, P_ACT and p(P_ACT) = P_GAC, 8
+ACT,AGT,GAC,GTC
+# Ch. 6, Tab. pair-images, P_ACT and c(P_ACT) = P_TCA, 4
+ACT,AGT,TCA,TGA
+# Ch. 6, Tab. pair-images, P_ACT and pi_AT(P_ACT) = P_TCA, 4
+ACT,AGT,TCA,TGA
+# Ch. 6, Tab. pair-images, P_ACT and pi_ACTG(P_ACT) = P_CAG, 8
+ACT,AGT,CAG,CTG
+# Ch. 6, Tab. pair-images, P_ACT and pi_AGTC(P_ACT) = P_GAC, 8
+ACT,AGT,GAC,GTC
+# Ch. 6, Tab. pair-images, P_AAC and r(P_AAC) = P_CCA, 4
+AAC,GTT,CCA,TGG
+# Ch. 6, Tab. pair-images, P_AAC and p(P_AAC) = P_ACC, 4
+AAC,GTT,ACC,GGT
+# Ch. 6, Tab. pair-images, P_AAC and c(P_AAC) = P_CAA, K
+AAC,GTT,CAA,TTG
+# Ch. 6, Tab. pair-images, P_AAC and pi_CG(P_AAC) = P_AAG, comp.
+AAC,GTT,AAG,CTT
+# Ch. 6, Tab. pair-images, P_AAC and pi_AT(P_AAC) = P_GAA, comp.
+AAC,GTT,GAA,TTC
+# Ch. 6, Tab. pair-images, P_AAC and pi_ACTG(P_AAC) = P_AGG, comp.
+AAC,GTT,AGG,CCT
+# Ch. 6, Tab. pair-images, P_AAC and pi_AGTC(P_AAC) = P_GGA, comp.
+AAC,GTT,GGA,TCC
+# Ch. 6, Tab. pair-images, P_ACG and r(P_ACG) = P_ATG, 8
+ACG,CGT,ATG,CAT
+# Ch. 6, Tab. pair-images, P_ACG and p(P_ACG) = P_GTA, 8
+ACG,CGT,GTA,TAC
+# Ch. 6, Tab. pair-images, P_ACG and c(P_ACG) = P_GCA, 4
+ACG,CGT,GCA,TGC
+# Ch. 6, Tab. pair-images, P_ACG and pi_CG(P_ACG) = P_AGC, comp.
+ACG,CGT,AGC,GCT
+# Ch. 6, Tab. pair-images, P_ACG and pi_AT(P_ACG) = P_CGA, K
+ACG,CGT,CGA,TCG
+# Ch. 6, Tab. pair-images, P_ACG and pi_ACTG(P_ACG) = P_CTA, comp.
+ACG,CGT,CTA,TAG
+# Ch. 6, Tab. pair-images, P_ACG and pi_AGTC(P_ACG) = P_ATC, comp.
+ACG,CGT,ATC,GAT
+# Ch. 6, P_ACT and P_TCA
+ACT,AGT,TCA,TGA
+# Ch. 6, P_ACG and P_GCA
+ACG,CGT,GCA,TGC
+# Ch. 6, compatible P_ACA and P_CTC
+ACA,TGT,CTC,GAG
+# Ch. 6, compatible P_AGA and P_CAC
+AGA,TCT,CAC,GTG
+
+# Appendix A: minimal conflicts of 3 strong pairs (one representative per L-orbit)
+# Appendix A, minimal conflict of 3 pairs, no. 1 (PDZ)
+ACA,TGT,ACT,AGT,CCA,TGG
+# Appendix A, minimal conflict of 3 pairs, no. 2 (PDZ)
+ACA,TGT,ACT,AGT,AAG,CTT
+# Appendix A, minimal conflict of 3 pairs, no. 3 (PDZ)
+ACA,TGT,ACT,AGT,GAA,TTC
+# Appendix A, minimal conflict of 3 pairs, no. 4 (PDZ)
+ACA,TGT,CAG,CTG,ACC,GGT
+# Appendix A, minimal conflict of 3 pairs, no. 5 (PDZ)
+ACA,TGT,CAG,CTG,GAA,TTC
+# Appendix A, minimal conflict of 3 pairs, no. 6 (PDV)
+ACA,TGT,CAG,CTG,ATG,CAT
+# Appendix A, minimal conflict of 3 pairs, no. 7 (PDV)
+ACA,TGT,CAG,CTG,CTA,TAG
+# Appendix A, minimal conflict of 3 pairs, no. 8 (PZV)
+ACA,TGT,CCA,TGG,ATC,GAT
+# Appendix A, minimal conflict of 3 pairs, no. 9 (PZV)
+ACA,TGT,AAG,CTT,GTA,TAC
+# Appendix A, minimal conflict of 3 pairs, no. 10 (PZV)
+ACA,TGT,AAG,CTT,GCA,TGC
+# Appendix A, minimal conflict of 3 pairs, no. 11 (PZV)
+ACA,TGT,AAG,CTT,ATC,GAT
+# Appendix A, minimal conflict of 3 pairs, no. 12 (PVV)
+ACA,TGT,ACG,CGT,CTA,TAG
+# Appendix A, minimal conflict of 3 pairs, no. 13 (PVV)
+ACA,TGT,ATG,CAT,CGA,TCG
+# Appendix A, minimal conflict of 3 pairs, no. 14 (PVV)
+ACA,TGT,ATG,CAT,CTA,TAG
+# Appendix A, minimal conflict of 3 pairs, no. 15 (DZZ)
+ACT,AGT,AAC,GTT,GAA,TTC
+# Appendix A, minimal conflict of 3 pairs, no. 16 (DZZ)
+ACT,AGT,CCA,TGG,GGA,TCC
+# Appendix A, minimal conflict of 3 pairs, no. 17 (DZV)
+ACT,AGT,AAC,GTT,AGC,GCT
+# Appendix A, minimal conflict of 3 pairs, no. 18 (DZV)
+ACT,AGT,CCA,TGG,ACG,CGT
+# Appendix A, minimal conflict of 3 pairs, no. 19 (DZV)
+ACT,AGT,CCA,TGG,AGC,GCT
+# Appendix A, minimal conflict of 3 pairs, no. 20 (DZV)
+ACT,AGT,CAA,TTG,AGC,GCT
+# Appendix A, minimal conflict of 3 pairs, no. 21 (ZZV)
+AAC,GTT,GAA,TTC,ACG,CGT
+# Appendix A, minimal conflict of 3 pairs, no. 22 (ZZV)
+AAC,GTT,GAA,TTC,ATG,CAT
+# Appendix A, minimal conflict of 3 pairs, no. 23 (ZVV)
+AAC,GTT,ACG,CGT,AGC,GCT
+# Appendix A, minimal conflict of 3 pairs, no. 24 (ZVV)
+AAC,GTT,ATG,CAT,AGC,GCT
+# Appendix A, minimal conflict of 3 pairs, no. 25 (ZVV)
+AAC,GTT,ATG,CAT,CGA,TCG
+# Appendix A, minimal conflict of 3 pairs, no. 26 (ZVV)
+AAC,GTT,GTA,TAC,AGC,GCT
+# Appendix A, minimal conflict of 3 pairs, no. 27 (ZVV)
+AAC,GTT,GTA,TAC,CGA,TCG
+# Appendix A, minimal conflict of 3 pairs, no. 28 (ZVV)
+AAC,GTT,GCA,TGC,CGA,TCG
+# Appendix A, minimal conflict of 3 pairs, no. 29 (ZVV)
+AAC,GTT,GCA,TGC,CTA,TAG
+
+# Appendix A: minimal conflicts of 4 strong pairs (one representative per L-orbit)
+# Appendix A, minimal conflict of 4 pairs, no. 1 (PPZV)
+ACA,TGT,CTC,GAG,CCA,TGG,ATG,CAT
+# Appendix A, minimal conflict of 4 pairs, no. 2 (PPZV)
+ACA,TGT,CTC,GAG,CCA,TGG,GTA,TAC
+# Appendix A, minimal conflict of 4 pairs, no. 3 (PZZV)
+ACA,TGT,CCA,TGG,AAG,CTT,ACG,CGT
+# Appendix A, minimal conflict of 4 pairs, no. 4 (PZZV)
+ACA,TGT,CCA,TGG,AAG,CTT,AGC,GCT
+# Appendix A, minimal conflict of 4 pairs, no. 5 (PZZV)
+ACA,TGT,CCA,TGG,GAA,TTC,GCA,TGC
+# Appendix A, minimal conflict of 4 pairs, no. 6 (PZZV)
+ACA,TGT,CCA,TGG,GAA,TTC,AGC,GCT
+# Appendix A, minimal conflict of 4 pairs, no. 7 (PZZV)
+ACA,TGT,CCA,TGG,AGG,CCT,ATG,CAT
+# Appendix A, minimal conflict of 4 pairs, no. 8 (PZZV)
+ACA,TGT,CCA,TGG,GGA,TCC,GTA,TAC
+# Appendix A, minimal conflict of 4 pairs, no. 9 (PZVV)
+ACA,TGT,CCA,TGG,ATG,CAT,AGC,GCT

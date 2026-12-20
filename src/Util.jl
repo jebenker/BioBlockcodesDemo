@@ -1,3 +1,4 @@
+using Base64
 using BioSequences
 
 """
@@ -79,3 +80,16 @@ Base.get(b::BondHTML) = b.initial
 Replaces the characters &, <, >, " and ' by HTML entities, so that a text can be shown in HTML.
 """
 escapeHTML(text::AbstractString) = replace(text, '&' => "&amp;", '<' => "&lt;", '>' => "&gt;", '"' => "&quot;", '\'' => "&#39;")
+
+"""
+HTML link with the text `label` that saves `data` as the file `filename` when clicked.
+"""
+downloadLink(data, filename::AbstractString, label::AbstractString; mime::AbstractString = "application/octet-stream") =
+    HTML("<a class='sc3-btn small' download='$(escapeHTML(filename))' href='data:$mime;base64,$(base64encode(data))'>" *
+         "$(escapeHTML(label))</a>")
+
+"""
+HTML text of a link that saves `data` as the file `filename` when clicked. `inner` is the HTML shown as the link.
+"""
+downloadAnchor(data, filename::AbstractString, inner::AbstractString; mime::AbstractString = "application/octet-stream") =
+    "<a download='$(escapeHTML(filename))' href='data:$mime;base64,$(base64encode(data))'>$inner</a>"

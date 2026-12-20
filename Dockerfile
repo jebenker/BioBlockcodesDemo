@@ -24,6 +24,7 @@ WORKDIR /usr/local/bioblockcodes
 # Important: apparently docker only sees files in the build directory.
 COPY Project.toml ./
 COPY src/*.jl ./src/
+COPY src/*.csv ./src/
 
 # Build the Julia project (install packages etc.). Takes a while.
 RUN julia --project=. src/StrongC3InitDocker.jl
